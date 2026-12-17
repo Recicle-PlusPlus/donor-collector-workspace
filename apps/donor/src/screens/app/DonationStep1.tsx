@@ -266,7 +266,7 @@ export function DonationStep1() {
                       <TouchableOpacity
                         onPress={() => setDetailsMaterial(mat)}
                         accessibilityRole="button"
-                        accessibilityLabel={`Ver detalhamento de ${mat.name}`}
+                        accessibilityLabel={`Ver detalhes de ${mat.name}`}
                         style={styles.detailsButton}>
                         <Info color={colors.primary} size={14} />
                         <Text style={styles.detailsButtonText}>Detalhes</Text>
