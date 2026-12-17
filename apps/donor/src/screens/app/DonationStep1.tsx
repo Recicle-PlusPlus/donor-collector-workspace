@@ -7,6 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
   Image,
+  Modal,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import {
@@ -18,6 +19,7 @@ import {
   ChevronRight,
   PlusCircle,
   Recycle,
+  Info,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { supabase } from '@workspace/db';
@@ -27,6 +29,7 @@ import { colors } from '@workspace/ui';
 interface Material {
   id: string;
   name: string;
+  description: string | null;
   icon_url: string | null;
   kg: number;
   selected: boolean;
@@ -39,6 +42,7 @@ export function DonationStep1() {
 
   const [addresses, setAddresses] = useState<any[]>([]);
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [detailsMaterial, setDetailsMaterial] = useState<Material | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
@@ -68,6 +72,7 @@ export function DonationStep1() {
           const formattedMats = mats.map(m => ({
             id: m.id,
             name: m.name,
+            description: m.description,
             icon_url: m.icon_url,
             kg: 0,
             selected: false,
@@ -257,6 +262,17 @@ export function DonationStep1() {
                       </Text>
                     </TouchableOpacity>
 
+                    {mat.description?.trim() && (
+                      <TouchableOpacity
+                        onPress={() => setDetailsMaterial(mat)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Ver detalhes de ${mat.name}`}
+                        style={styles.detailsButton}>
+                        <Info color={colors.primary} size={14} />
+                        <Text style={styles.detailsButtonText}>Detalhes</Text>
+                      </TouchableOpacity>
+                    )}
+
                     {mat.selected && (
                       <View style={styles.stepper}>
                         <TouchableOpacity
@@ -282,6 +298,29 @@ export function DonationStep1() {
           </>
         )}
       </ScrollView>
+
+      <Modal
+        visible={detailsMaterial !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setDetailsMaterial(null)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>{detailsMaterial?.name}</Text>
+            <ScrollView style={styles.modalScroll}>
+              <Text style={styles.modalDescription}>
+                {detailsMaterial?.description}
+              </Text>
+            </ScrollView>
+            <TouchableOpacity
+              onPress={() => setDetailsMaterial(null)}
+              style={styles.modalCloseButton}
+              accessibilityRole="button">
+              <Text style={styles.modalCloseText}>Fechar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
 
       <View
         style={[
@@ -436,6 +475,37 @@ const styles = StyleSheet.create({
     color: '#9ca3af',
     textAlign: 'center',
   },
+  detailsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+    paddingVertical: 4,
+  },
+  detailsButtonText: { color: colors.primary, fontSize: 11, fontWeight: '600' },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    padding: 24,
+  },
+  modalContent: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 24,
+    maxHeight: '80%',
+  },
+  modalTitle: { fontSize: 20, fontWeight: 'bold', color: '#111827', marginBottom: 16 },
+  modalScroll: { flexGrow: 0 },
+  modalDescription: { fontSize: 15, lineHeight: 22, color: '#4b5563' },
+  modalCloseButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 24,
+  },
+  modalCloseText: { color: '#fff', fontWeight: 'bold' },
   stepper: {
     flexDirection: 'row',
     alignItems: 'center',
